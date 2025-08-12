@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="pt" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plano Estratégico Interativo: Telemarketing Multi-Cliente</title>
+    <!-- Chosen Palette: Strategic Growth Palette (Base: #f0f4f8, Text: #073B4C, Accents: #118AB2, #06D6A0, #FFD166, #FF6B6B) -->
+    <!-- Application Structure Plan: A top-down, single-page dashboard structure was chosen to present the strategic plan as a compelling narrative. It starts with the high-level market opportunity (KPI cards), explains the core methodology (process flow), visualizes the timeline of actions (interactive timeline), provides data-driven insights (charts), and concludes with key success factors (icon cards). This structure transforms a dense report into an easily digestible and engaging interactive experience, prioritizing user understanding over a literal representation of the report's chapters. -->
+    <!-- Visualization & Content Choices: Market Stats -> Inform -> KPI Cards -> High-impact summary. Methodology -> Organize -> HTML/CSS Flowchart -> Clarifies process. Seasonal Plan -> Change/Organize -> Interactive Timeline -> More engaging than a table. Black Friday Data -> Compare -> Doughnut Chart (Chart.js) -> Shows composition clearly. Ad Spend -> Compare -> Pie Chart (Chart.js) -> Shows distribution. Success Factors -> Inform -> Icon Cards -> Visually breaks up text. This design avoids dense tables and text blocks in favor of interactive, visual storytelling. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f4f8;
+            color: #073B4C;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 500px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 350px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+                max-height: 400px;
+            }
+        }
+        .kpi-card {
+            background-color: white;
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            text-align: center;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .kpi-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -2px rgb(0 0 0 / 0.1);
+        }
+        .stat-number {
+            font-size: 3rem;
+            font-weight: 900;
+            line-height: 1;
+        }
+        .timeline {
+            position: relative;
+            padding: 2rem 0;
+        }
+        .timeline::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 4px;
+            height: 100%;
+            background-color: #118AB2;
+            border-radius: 2px;
+        }
+        .timeline-item {
+            position: relative;
+            width: 50%;
+            padding: 1rem 2rem;
+            box-sizing: border-box;
+        }
+        .timeline-item:nth-child(odd) {
+            left: 0;
+            padding-right: 3rem;
+        }
+        .timeline-item:nth-child(even) {
+            left: 50%;
+            padding-left: 3rem;
+        }
+        .timeline-content {
+            background-color: white;
+            padding: 1.5rem;
+            border-radius: 0.5rem;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            position: relative;
+        }
+        .timeline-item::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 20px;
+            height: 20px;
+            background-color: white;
+            border: 4px solid #118AB2;
+            border-radius: 50%;
+            z-index: 1;
+        }
+        .timeline-item:nth-child(odd)::after {
+            right: -10px;
+        }
+        .timeline-item:nth-child(even)::after {
+            left: -10px;
+        }
+        nav a {
+            transition: color 0.3s;
+        }
+        nav a:hover {
+            color: #FFD166;
+        }
+        @media (max-width: 768px) {
+            .timeline::before {
+                left: 10px;
+            }
+            .timeline-item {
+                width: 100%;
+                left: 0 !important;
+                padding-left: 3rem;
+                padding-right: 1rem;
+            }
+            .timeline-item::after {
+                left: 1px;
+            }
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <nav class="bg-[#073B4C] text-white p-4 sticky top-0 z-50 shadow-lg">
+        <div class="container mx-auto flex justify-center md:justify-between items-center">
+            <div class="hidden md:block font-bold text-lg">Plano Estratégico</div>
+            <div class="flex space-x-4 md:space-x-6 text-sm md:text-base">
+                <a href="#mercado">Mercado</a>
+                <a href="#estrategia">Estratégia</a>
+                <a href="#calendario">Calendário</a>
+                <a href="#setores">Setores</a>
+                <a href="#sucesso">Sucesso</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mx-auto p-4 md:p-8">
+
+        <header class="text-center mb-16">
+            <h1 class="text-4xl md:text-5xl font-black text-[#073B4C] mb-2">Plano Estratégico de Telemarketing</h1>
+            <p class="text-xl text-[#118AB2]">Capitalizar a Sazonalidade para um Crescimento Multi-Cliente</p>
+        </header>
+
+        <section id="mercado" class="mb-20">
+            <h2 class="text-3xl font-bold text-center mb-8">O Mercado Português em Números</h2>
+            <p class="text-center max-w-3xl mx-auto mb-10">O setor de telemarketing em Portugal demonstra uma forte vitalidade económica e um crescimento robusto, validando a aposta estratégica. No entanto, é um mercado competitivo que exige uma proposta de valor diferenciada para se destacar.</p>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 text-center">
+                <div class="kpi-card">
+                    <p class="stat-number text-[#118AB2]">1.7B €</p>
+                    <p class="text-lg font-semibold mt-2">Volume de Negócios (2021)</p>
+                    <p class="text-sm text-gray-600">Fonte: Dados de mercado sobre agências de publicidade e telemarketing.</p>
+                </div>
+                <div class="kpi-card">
+                    <p class="stat-number text-[#06D6A0]">+15%</p>
+                    <p class="text-lg font-semibold mt-2">Crescimento Anual</p>
+                    <p class="text-sm text-gray-600">Crescimento do volume de negócios do setor em 2021.</p>
+                </div>
+                <div class="kpi-card">
+                    <p class="stat-number text-[#FF6B6B]">150</p>
+                    <p class="text-lg font-semibold mt-2">Empresas Registadas</p>
+                    <p class="text-sm text-gray-600">Número de empresas a operar no setor, indicando competitividade.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="estrategia" class="mb-20 bg-white p-8 rounded-lg shadow-lg">
+            <h2 class="text-3xl font-bold text-center mb-8">A Nossa Metodologia de Planeamento</h2>
+            <p class="text-center max-w-3xl mx-auto mb-12">A nossa estratégia baseia-se numa abordagem data-driven, utilizando o volume de publicidade como um gatilho para lançar campanhas de telemarketing no momento de maior interesse do consumidor, maximizando o ROI.</p>
+            <div class="flex flex-col md:flex-row justify-center items-center gap-4 md:gap-0">
+                <div class="text-center w-full md:w-1/5 p-4">
+                    <p class="text-5xl mb-2">📊</p>
+                    <h3 class="font-bold">1. Análise</h3>
+                    <p class="text-sm">Identificar picos de consumo e sazonalidade.</p>
+                </div>
+                <div class="text-2xl font-bold text-[#118AB2] mx-4 hidden md:block">&rarr;</div>
+                <div class="text-2xl font-bold text-[#118AB2] my-2 md:hidden">&darr;</div>
+                <div class="text-center w-full md:w-1/5 p-4">
+                    <p class="text-5xl mb-2">📡</p>
+                    <h3 class="font-bold">2. Monitorização</h3>
+                    <p class="text-sm">Acompanhar o volume de publicidade dos alvos.</p>
+                </div>
+                <div class="text-2xl font-bold text-[#118AB2] mx-4 hidden md:block">&rarr;</div>
+                <div class="text-2xl font-bold text-[#118AB2] my-2 md:hidden">&darr;</div>
+                <div class="text-center w-full md:w-1/5 p-4">
+                    <p class="text-5xl mb-2">🎯</p>
+                    <h3 class="font-bold">3. Definição</h3>
+                    <p class="text-sm">Definir objetivos e segmentar o público.</p>
+                </div>
+                <div class="text-2xl font-bold text-[#118AB2] mx-4 hidden md:block">&rarr;</div>
+                <div class="text-2xl font-bold text-[#118AB2] my-2 md:hidden">&darr;</div>
+                <div class="text-center w-full md:w-1/5 p-4">
+                    <p class="text-5xl mb-2">💡</p>
+                    <h3 class="font-bold">4. Desenvolvimento</h3>
+                    <p class="text-sm">Criar ofertas e scripts personalizados.</p>
+                </div>
+                 <div class="text-2xl font-bold text-[#118AB2] mx-4 hidden md:block">&rarr;</div>
+                <div class="text-2xl font-bold text-[#118AB2] my-2 md:hidden">&darr;</div>
+                <div class="text-center w-full md:w-1/5 p-4">
+                    <p class="text-5xl mb-2">🚀</p>
+                    <h3 class="font-bold">5. Execução</h3>
+                    <p class="text-sm">Lançar campanhas e otimizar em tempo real.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="calendario" class="mb-20">
+            <h2 class="text-3xl font-bold text-center mb-8">Calendário Sazonal de Oportunidades</h2>
+            <p class="text-center max-w-3xl mx-auto mb-10">O plano anual de campanhas é estruturado em torno dos principais picos de consumo em Portugal, permitindo uma abordagem proativa e alinhada com o interesse do mercado.</p>
+            <div class="timeline max-w-4xl mx-auto">
+                <div class="timeline-item">
+                    <div class="timeline-content bg-[#FFD166]">
+                        <h3 class="font-bold text-lg text-[#073B4C]">Jan - Fev: Saldos de Inverno</h3>
+                        <p class="text-sm text-[#073B4C]">Foco em Retalho (tecnologia, moda) e Turismo. Campanhas de limpa-stock e escapadinhas de Carnaval.</p>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-content bg-[#06D6A0]">
+                        <h3 class="font-bold text-lg text-white">Mai - Ago: Verão e Férias</h3>
+                        <p class="text-sm text-white">Pico para Turismo, Telecomunicações e Energia. Venda de pacotes de férias, roaming e painéis solares.</p>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-content bg-[#118AB2]">
+                        <h3 class="font-bold text-lg text-white">Set - Out: Volta às Aulas</h3>
+                        <p class="text-sm text-white">Alta procura por tecnologia e pacotes de internet para estudantes. Forte aposta no e-commerce.</p>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-content bg-[#FF6B6B]">
+                        <h3 class="font-bold text-lg text-white">Nov: Black Friday</h3>
+                        <p class="text-sm text-white">Oportunidade máxima em todos os setores. Vendas agressivas, descontos e cross-selling.</p>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-content bg-[#073B4C]">
+                        <h3 class="font-bold text-lg text-white">Dez: Natal</h3>
+                        <p class="text-sm text-white">Campanhas intensivas focadas em presentes, pacotes de serviços e ofertas de última hora.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="setores" class="mb-20">
+            <h2 class="text-3xl font-bold text-center mb-8">Análise de Setores e Tendências</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-start">
+                <div class="bg-white p-6 rounded-lg shadow-md h-full flex flex-col">
+                    <h3 class="text-xl font-bold text-center mb-4">Black Friday: Categorias Mais Procuradas (%)</h3>
+                    <p class="text-center text-sm text-gray-600 mb-4 flex-grow">A Black Friday é dominada pela procura de tecnologia e eletrodomésticos, representando uma oportunidade clara para campanhas focadas nestes produtos de alto valor.</p>
+                    <div class="chart-container mt-auto">
+                        <canvas id="blackFridayChart"></canvas>
+                    </div>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-md h-full flex flex-col">
+                    <h3 class="text-xl font-bold text-center mb-4">Investimento Publicitário por Meio (%)</h3>
+                     <p class="text-center text-sm text-gray-600 mb-4 flex-grow">A televisão continua a ser o canal dominante, mas o crescimento do digital abre novas frentes para a geração de leads e campanhas integradas.</p>
+                    <div class="chart-container mt-auto">
+                        <canvas id="adSpendChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="sucesso" class="mb-16">
+            <h2 class="text-3xl font-bold text-center mb-8">Fatores Críticos de Sucesso</h2>
+            <p class="text-center max-w-3xl mx-auto mb-10">Para que a nova operação de telemarketing atinja os seus objetivos de forma sustentável, é imperativo focar-se em pilares estratégicos que garantam a excelência operacional e a confiança do mercado.</p>
+             <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-6 text-center">
+                <div class="bg-white p-6 rounded-lg shadow-md">
+                    <p class="text-5xl">⚖️</p>
+                    <h3 class="font-bold mt-2">Conformidade</h3>
+                    <p class="text-xs">Cultura de conformidade legal inegociável (RGPD, Lei 41/2004).</p>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-md">
+                    <p class="text-5xl">🔄</p>
+                    <h3 class="font-bold mt-2">Agilidade</h3>
+                    <p class="text-xs">Adaptação contínua às necessidades dos clientes e do mercado.</p>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-md">
+                    <p class="text-5xl">⚙️</p>
+                    <h3 class="font-bold mt-2">Tecnologia</h3>
+                    <p class="text-xs">Investimento em CRM, automação e análise de dados.</p>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-md">
+                    <p class="text-5xl">🌟</p>
+                    <h3 class="font-bold mt-2">Qualidade</h3>
+                    <p class="text-xs">Foco na excelência do serviço e na experiência do cliente.</p>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-md">
+                    <p class="text-5xl">👥</p>
+                    <h3 class="font-bold mt-2">Talento</h3>
+                    <p class="text-xs">Desenvolvimento e retenção de uma equipa especializada.</p>
+                </div>
+                 <div class="bg-white p-6 rounded-lg shadow-md">
+                    <p class="text-5xl">🔗</p>
+                    <h3 class="font-bold mt-2">Integração</h3>
+                    <p class="text-xs">Coordenação com vendas presenciais e marketing digital.</p>
+                </div>
+            </div>
+        </section>
+
+        <footer class="text-center mt-12 border-t pt-8">
+            <p class="text-gray-600">Este plano estratégico interativo foi gerado para transformar dados complexos numa narrativa visual e compreensível.</p>
+        </footer>
+
+    </div>
+
+    <script>
+        const wrapLabel = (label, maxWidth) => {
+            if (typeof label !== 'string' || label.length <= maxWidth) {
+                return label;
+            }
+            const words = label.split(' ');
+            const lines = [];
+            let currentLine = '';
+            words.forEach(word => {
+                if ((currentLine + ' ' + word).trim().length > maxWidth) {
+                    if (currentLine.length > 0) {
+                        lines.push(currentLine.trim());
+                    }
+                    currentLine = word;
+                } else {
+                    currentLine += (currentLine.length > 0 ? ' ' : '') + word;
+                }
+            });
+            if (currentLine.length > 0) {
+                lines.push(currentLine.trim());
+            }
+            return lines.length > 1 ? lines : label;
+        };
+
+        const tooltipTitleCallback = (tooltipItems) => {
+            const item = tooltipItems[0];
+            if (!item) return '';
+            let label = item.chart.data.labels[item.dataIndex];
+            return Array.isArray(label) ? label.join(' ') : label;
+        };
+        
+        const commonChartOptions = {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: {
+                        font: {
+                            family: "'Inter', sans-serif"
+                        }
+                    }
+                },
+                tooltip: {
+                    callbacks: {
+                        title: tooltipTitleCallback
+                    },
+                    bodyFont: {
+                        family: "'Inter', sans-serif"
+                    },
+                    titleFont: {
+                        family: "'Inter', sans-serif"
+                    }
+                }
+            }
+        };
+
+        const blackFridayData = {
+            labels: ['Tecnologia', 'Moda e Acessórios', 'Eletrodomésticos', 'Livros', 'Outros'],
+            datasets: [{
+                label: 'Categorias Mais Procuradas',
+                data: [54, 38, 36, 33, 20],
+                backgroundColor: [
+                    '#118AB2',
+                    '#06D6A0',
+                    '#FFD166',
+                    '#FF6B6B',
+                    '#073B4C'
+                ],
+                borderColor: '#f0f4f8',
+                borderWidth: 2,
+                hoverOffset: 4
+            }]
+        };
+        new Chart(document.getElementById('blackFridayChart'), {
+            type: 'doughnut',
+            data: blackFridayData,
+            options: { ...commonChartOptions }
+        });
+
+        const adSpendData = {
+            labels: ['Televisão', 'Internet', 'Rádio', wrapLabel('Out-Of-Home (OOH)', 16), 'Outros'],
+            datasets: [{
+                label: 'Investimento Publicitário',
+                data: [65, 25, 6, 4, 2],
+                backgroundColor: [
+                    '#073B4C',
+                    '#118AB2',
+                    '#06D6A0',
+                    '#FFD166',
+                    '#FF6B6B'
+                ],
+                borderColor: '#f0f4f8',
+                borderWidth: 2,
+                hoverOffset: 4
+            }]
+        };
+        new Chart(document.getElementById('adSpendChart'), {
+            type: 'pie',
+            data: adSpendData,
+            options: { ...commonChartOptions }
+        });
+    </script>
+</body>
+</html>
